@@ -423,6 +423,27 @@ function Get-McpText {
     return ($payload | ConvertTo-Json -Depth 10 -Compress)
 }
 
+# poll untilRegex 대상. 응답 안의 텍스트(JSON 이면 원문 그대로)를 먼저 보고,
+# 이전 동작과의 호환을 위해 result 전체를 직렬화한 문자열도 함께 본다.
+# result 전체 직렬화만 쓰면 text 안 JSON 의 따옴표가 \" 로 이스케이프돼
+# '"key":\s*false' 같은 패턴이 절대 맞지 않는다.
+function Get-PollTexts {
+    param($Result)
+    $texts = New-Object System.Collections.Generic.List[string]
+    if ($null -eq $Result -or $null -eq $Result.result) { return ,$texts }
+    $r = $Result.result
+    $sc = Get-Prop $r "structuredContent"
+    if ($null -ne $sc) { $texts.Add(($sc | ConvertTo-Json -Depth 20 -Compress)) }
+    if ($r.PSObject.Properties["content"]) {
+        foreach ($item in @($r.content)) { if ($item -and $item.type -eq "text" -and $item.text) { $texts.Add("$($item.text)") } }
+    }
+    if ($r.PSObject.Properties["contents"]) {
+        foreach ($item in @($r.contents)) { if ($item -and $item.text) { $texts.Add("$($item.text)") } }
+    }
+    $texts.Add(($r | ConvertTo-Json -Depth 20 -Compress))
+    return ,$texts
+}
+
 function Test-McpError {
     param($Result)
     if ($null -eq $Result) { return $null }
@@ -482,8 +503,10 @@ function Invoke-McpGate {
                 $ok = $false
                 do {
                     $res = if (Get-Prop $poll "tool") { Invoke-McpTool $url (Get-Prop $poll "tool") (Get-Prop $poll "args" @{}) $timeout } else { Read-McpResource $url (Get-Prop $poll "resource") $timeout }
-                    $raw = if ($res -and $res.result) { ($res.result | ConvertTo-Json -Depth 20 -Compress) } else { "" }
-                    if (-not $until -or $raw -match $until) { $ok = $true; break }
+                    $hit = $false
+                    if (-not $until) { $hit = $true }
+                    else { foreach ($t in (Get-PollTexts $res)) { if ($t -match $until) { $hit = $true; break } } }
+                    if ($hit) { $ok = $true; break }
                     Start-Sleep -Milliseconds ([int]($pInterval * 1000))
                 } while ((Get-Date) -lt $deadline)
                 if (-not $ok) { throw "poll timeout ${pTimeout}s (untilRegex: $until)" }
