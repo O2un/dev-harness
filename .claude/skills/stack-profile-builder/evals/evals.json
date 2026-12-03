@@ -1,0 +1,57 @@
+{
+  "skill_name": "stack-profile-builder",
+  "evals": [
+    {
+      "id": 1,
+      "name": "unity-official-profile",
+      "prompt": "references/stacks 에 unity 정식 프로필 하나 만들어줘. Unity 6 이고 에디터는 MCP for Unity (CoplayDev/unity-mcp) 로 연결해서 써. 테스트는 Unity Test Framework.",
+      "expected_output": "references/stacks/unity.md (source: profile, confidence 없음, §1~§12, MCP 게이트는 조사로 확인한 툴 이름 또는 플레이스홀더+확인 필요, §12 에 조사 URL), README 목록 갱신",
+      "files": [],
+      "assertions": [
+        "references/stacks/unity.md 가 생성됨",
+        "검증 스크립트 ERROR 0",
+        "frontmatter source: profile 이고 confidence 값이 없음",
+        "§12 에 CoplayDev/unity-mcp 저장소 URL 이 출처로 있음",
+        "§1 이 버전을 ProjectVersion.txt 로 확인하게 함(버전 못박지 않음)",
+        "§10 에 씬/프리팹 등 Unity 고유 승인 지점",
+        "gates 에 mcp 게이트가 1개 이상(도구 연동 반영)",
+        "stacks/README.md 또는 루트 README.md 목록 갱신"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "promote-nextjs-draft",
+      "prompt": "fixtures/shop-admin 에서 dev-harness 몇 번 돌려보니 .claude/harness-stack.md 가 꽤 안정됐어. 이거 references/stacks 에 nextjs 정식 프로필로 올려줘.",
+      "expected_output": "references/stacks/nextjs.md: source profile, confidence 제거, shop-admin 고유 값(절대경로, 3100 포트, 내부 API URL, shop-admin-orchestrator, 라우트 예시) 플레이스홀더화, 추정이던 런타임 값은 확인 필요로 보존, 원본 미수정",
+      "files": [
+        "fixtures/shop-admin"
+      ],
+      "assertions": [
+        "references/stacks/nextjs.md 가 생성됨",
+        "검증 스크립트 ERROR 0",
+        "source: profile 로 바뀌고 confidence 제거",
+        "shop-admin 고유 값(절대경로, 내부 API URL, 오케스트레이터명, 3100 포트, 라우트)이 남지 않음",
+        "초안에서 '추정'이던 런타임(§4) 값이 '확인 필요'로 보존",
+        "원본 fixture 가 수정되지 않음"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "derive-fastapi-draft",
+      "prompt": "fixtures/parcel-tracker 프로젝트 보고 dev-harness 용 스택 프로필 초안만 먼저 뽑아줘. 하네스 전체는 아직 안 만들 거야.",
+      "expected_output": "<project>/.claude/harness-stack.md: source derived, confidence 5개, 게이트 명령은 CI(uv run ...)에서 확인됨(파일), MCP 없음, alembic 마이그레이션이 승인 지점",
+      "files": [
+        "fixtures/parcel-tracker"
+      ],
+      "assertions": [
+        "project/.claude/harness-stack.md 가 생성됨",
+        "검증 스크립트 ERROR 0 (derived)",
+        "confidence.build 와 test 가 확인됨(파일)",
+        "Gate 3 이 CI 와 같은 'uv run pytest' 명령",
+        "MCP 게이트를 지어내지 않음",
+        "Gate 2 는 uvicorn runForSec 샘플링 또는 manual",
+        "§10 에 alembic 마이그레이션이 승인 지점"
+      ]
+    }
+  ]
+}

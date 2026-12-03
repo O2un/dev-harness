@@ -7,3 +7,6 @@ assets/hooks/viewer/*.log
 # OS
 .DS_Store
 Thumbs.db
+
+# python
+__pycache__/
