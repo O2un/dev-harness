@@ -6,7 +6,7 @@
 references/stacks/
   README.md        이 문서
   _template.md     프로필 형식 (여기서 복사해 시작)
-  <id>.md          프로필 (예: unity.md, unreal.md, node-web.md) — 현재 버전에는 아직 없음
+  <id>.md          프로필 (예: unity.md, unreal.md, node-web.md) — 현재 포함: unreal-sample.md
 assets/stacks/<id>/   선택. 프로필 전용 gates.json, 추가 hook, Agent 템플릿
 ```
 
