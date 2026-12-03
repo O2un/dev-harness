@@ -1,0 +1,51 @@
+{
+  "_comment": "Rust(Cargo) 예시: cargo build / cargo run / cargo test(#[test]).",
+  "version": 1,
+  "stack": "rust",
+  "cwd": ".",
+  "shell": "auto",
+  "timeoutSec": 600,
+  "maxDetailLines": 25,
+  "gates": [
+    {
+      "id": 1,
+      "name": "빌드/컴파일",
+      "type": "command",
+      "command": [
+        "cargo",
+        "build"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "detailRegex": "(?m)^(error|warning)(\\[E\\d+\\])?:.*$"
+    },
+    {
+      "id": 2,
+      "name": "런타임 시작·로그",
+      "type": "command",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet"
+      ],
+      "runForSec": 6,
+      "failOnEarlyExit": true,
+      "failRegex": "(?im)^thread '.*' panicked|^error:"
+    },
+    {
+      "id": 3,
+      "name": "자동 테스트",
+      "type": "command",
+      "command": [
+        "cargo",
+        "test",
+        "--quiet"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "detailRegex": "(?m)^(test .* \\.\\.\\. FAILED|---- .* stdout ----|.*panicked at.*)$"
+    }
+  ]
+}

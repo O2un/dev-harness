@@ -1,0 +1,99 @@
+{
+  "_comment": "에디터형 도구(게임 엔진 등)를 MCP 서버로 검증하는 예시. 툴 이름(refresh, play, read_log, stop)과 리소스 URI는 플레이스홀더이며 스택 프로필이 실제 이름으로 바꾼다. 원본 Unity 흐름(clear → compile → play → poll → sleep → read console → stop)을 일반화했다.",
+  "version": 1,
+  "stack": "editor-mcp",
+  "cwd": ".",
+  "timeoutSec": 300,
+  "maxDetailLines": 25,
+  "mcp": {
+    "url": "http://127.0.0.1:8000/mcp",
+    "protocolVersion": "2024-11-05",
+    "clientName": "harness-validate-hook",
+    "timeoutSec": 15
+  },
+  "gates": [
+    {
+      "id": 1,
+      "name": "빌드/컴파일",
+      "type": "mcp",
+      "steps": [
+        {
+          "tool": "refresh_and_compile",
+          "args": {
+            "force": true
+          }
+        },
+        {
+          "poll": {
+            "resource": "editor://state",
+            "untilRegex": "\"is_compiling\":\\s*false",
+            "intervalSec": 0.5,
+            "timeoutSec": 90
+          }
+        },
+        {
+          "tool": "read_log",
+          "args": {
+            "level": "error",
+            "count": 20
+          },
+          "capture": true,
+          "ignoreRegex": "^Retrieved \\d+ log entries|^No (log )?entries",
+          "failRegex": "\\S"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "런타임 시작·로그",
+      "type": "mcp",
+      "steps": [
+        {
+          "tool": "read_log",
+          "args": {
+            "action": "clear"
+          },
+          "ignoreError": true
+        },
+        {
+          "tool": "play",
+          "args": {}
+        },
+        {
+          "sleepSec": 5
+        },
+        {
+          "tool": "read_log",
+          "args": {
+            "level": "error",
+            "count": 20
+          },
+          "capture": true,
+          "ignoreRegex": "^Retrieved \\d+ log entries|^No (log )?entries",
+          "failRegex": "\\S"
+        },
+        {
+          "tool": "stop",
+          "args": {},
+          "always": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "자동 테스트",
+      "type": "mcp",
+      "steps": [
+        {
+          "tool": "run_tests",
+          "args": {
+            "filter": "Project.*"
+          },
+          "capture": true,
+          "passRegex": "(?i)passed|succeeded",
+          "failRegex": "(?i)\\bfail(ed|ure)?\\b"
+        }
+      ]
+    }
+  ]
+}

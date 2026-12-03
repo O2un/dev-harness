@@ -1,0 +1,9 @@
+{
+  "agents": {
+    "architect": { "backend": "internal" },
+    "implementer": { "backend": "internal" },
+    "debugger": { "backend": "internal" },
+    "code-reviewer": { "backend": "internal" },
+    "tool-operator": { "backend": "internal" }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_comment": "Node.js/TypeScript 예시: npm run build / npm run dev(런타임 샘플링) / npm test(vitest·jest). Windows에서는 npm.cmd 를 쓰므로 commandWindows 를 둔다.",
+  "version": 1,
+  "stack": "node-ts",
+  "cwd": ".",
+  "shell": "auto",
+  "timeoutSec": 300,
+  "maxDetailLines": 25,
+  "gates": [
+    {
+      "id": 1,
+      "name": "빌드/컴파일",
+      "type": "command",
+      "command": "npm run build",
+      "commandWindows": "npm.cmd run build",
+      "requires": [
+        "package.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "failRegex": "(?im)^.*error TS\\d+:",
+      "detailRegex": "(?im)^.*(error|warning).*$"
+    },
+    {
+      "id": 2,
+      "name": "런타임 시작·로그",
+      "type": "command",
+      "command": "npm run dev",
+      "commandWindows": "npm.cmd run dev",
+      "runForSec": 12,
+      "failOnEarlyExit": true,
+      "passRegex": "(?i)listening on|ready in|started",
+      "failRegex": "(?i)\\b(unhandled|error|exception|EADDRINUSE)\\b",
+      "ignoreRegex": "(?i)deprecationwarning"
+    },
+    {
+      "id": 3,
+      "name": "자동 테스트",
+      "type": "command",
+      "command": "npm test -- --run",
+      "commandWindows": "npm.cmd test -- --run",
+      "requires": [
+        "package.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "detailRegex": "(?m)^\\s*(FAIL|×|✕|AssertionError|Tests:\\s+\\d+ failed).*$"
+    }
+  ]
+}

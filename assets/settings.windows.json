@@ -1,0 +1,30 @@
+{
+    "hooks": {
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/harness-validate.ps1",
+                        "timeout": 900
+                    },
+                    {
+                        "type": "command",
+                        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/open-viewer.ps1"
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "matcher": "Task|Agent",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/agent-router.ps1"
+                    }
+                ]
+            }
+        ]
+    }
+}

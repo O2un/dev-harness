@@ -1,0 +1,30 @@
+{
+    "hooks": {
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh .claude/hooks/harness-validate.sh",
+                        "timeout": 900
+                    },
+                    {
+                        "type": "command",
+                        "command": "bash .claude/hooks/open-viewer.sh"
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "matcher": "Task|Agent",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent-router.sh\""
+                    }
+                ]
+            }
+        ]
+    }
+}

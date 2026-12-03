@@ -1,0 +1,9 @@
+# viewer runtime
+assets/hooks/viewer/node_modules/
+assets/hooks/.viewer-state/
+assets/hooks/*.log
+assets/hooks/viewer/*.log
+
+# OS
+.DS_Store
+Thumbs.db

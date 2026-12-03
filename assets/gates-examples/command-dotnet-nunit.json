@@ -1,0 +1,47 @@
+{
+  "_comment": "C# (.NET SDK 프로젝트) 예시: dotnet build / dotnet run / dotnet test(NUnit·xUnit·MSTest 공통). 솔루션이 여러 개면 command 뒤에 경로를 붙인다.",
+  "version": 1,
+  "stack": "dotnet",
+  "cwd": ".",
+  "shell": "auto",
+  "timeoutSec": 300,
+  "maxDetailLines": 25,
+  "gates": [
+    {
+      "id": 1,
+      "name": "빌드/컴파일",
+      "type": "command",
+      "command": "dotnet build --nologo -v q",
+      "timeoutSec": 300,
+      "exitCodes": [
+        0
+      ],
+      "failRegex": "(?im)^.*error [A-Z]+\\d+:",
+      "detailRegex": "(?im)^.*(error|warning) [A-Z]+\\d+.*$"
+    },
+    {
+      "id": 2,
+      "name": "런타임 시작·로그",
+      "type": "command",
+      "command": "dotnet run --no-build",
+      "runForSec": 8,
+      "failOnEarlyExit": true,
+      "failRegex": "(?im)unhandled exception|\\bexception\\b.*at ",
+      "ignoreRegex": "(?i)^info:"
+    },
+    {
+      "id": 3,
+      "name": "자동 테스트",
+      "type": "command",
+      "command": "dotnet test --nologo --no-build -v q",
+      "requires": [
+        "*.sln"
+      ],
+      "timeoutSec": 600,
+      "exitCodes": [
+        0
+      ],
+      "detailRegex": "(?im)^\\s*(Failed|X) .*$|^.*Failed:\\s*[1-9].*$"
+    }
+  ]
+}
