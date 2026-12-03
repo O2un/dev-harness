@@ -126,6 +126,7 @@ git clone <repo-url> .claude/skills/dev-harness
 ## 스택 프로필
 
 - 형식은 [references/stacks/_template.md](references/stacks/_template.md), 선택·초안 도출 규칙은 [references/stacks/README.md](references/stacks/README.md).
+- 현재 포함된 프로필: [unreal-sample](references/stacks/unreal-sample.md) — Unreal Engine 5 (C++) 가벼운 공통 프로필. 게이트는 모두 `manual`로 시작하고, 엔진 경로와 MCP 툴 이름은 하네스 생성 시 확인해 채웁니다.
 - 프로필이 없는 스택은 매니페스트·CI 설정·사용자 답·웹 조사로 초안을 만들고 필드마다 `확인됨(파일) / 사용자 입력 / 조사 / 추정`을 표기합니다. 확인되지 않은 명령은 게이트에 넣지 않습니다.
 - 프로젝트의 `.claude/harness-stack.md`가 안정되면 `references/stacks/<id>.md`로 승격할 수 있습니다.
 - 이 저장소에서는 `stack-profile-builder` 스킬로 프로필 작성·승격·검증을 할 수 있습니다("unity 프로필 만들어줘", "이 harness-stack.md 승격해줘").
