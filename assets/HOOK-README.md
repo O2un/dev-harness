@@ -86,7 +86,7 @@ stdout 에는 차단 JSON 외에 아무것도 쓰지 않는다(Claude Code 가 s
 | `ignoreRegex` → `failRegex` → `passRegex` → `exitCodes` | command / mcp step | 판정 순서. ignore 에 맞는 줄은 제거, fail 매치 = `❌`, pass 가 지정됐는데 미매치 = `❌` |
 | `detailRegex` | command / mcp step | 차단 reason 과 02-validation 에 실을 줄 선택(.NET/Python 정규식 모두 통하는 문법 사용). 없으면 마지막 `maxDetailLines`줄 |
 | `url`, `protocolVersion`, `clientName`, `timeoutSec` | mcp | 최상위 `mcp` 기본값을 덮음. 환경변수 `MCP_URL`이 최우선 |
-| `steps[]` | mcp | 순서대로 실행. `{tool, args}`(tools/call), `{resource}`(resources/read), `{sleepSec}`, `{poll: {tool\|resource, args, untilRegex, intervalSec, timeoutSec}}`. 플래그: `ignoreError`, `capture`(결과 텍스트를 상세에 포함), `always`(실패 뒤에도 실행 — Play 종료 같은 정리용). 게이트 레벨 `tool/args/passRegex/failRegex`는 단일 step 축약 |
+| `steps[]` | mcp | 순서대로 실행. `{tool, args}`(tools/call), `{resource}`(resources/read), `{sleepSec}`, `{poll: {tool\|resource, args, untilRegex, intervalSec, timeoutSec}}`. 플래그: `ignoreError`, `capture`(결과 텍스트를 상세에 포함), `always`(실패 뒤에도 실행 — Play 종료 같은 정리용). 게이트 레벨 `tool/args/passRegex/failRegex`는 단일 step 축약. `untilRegex`는 응답의 텍스트 항목(`content[].text`, `contents[].text`, `structuredContent`)을 원문 그대로 하나씩 대조하고, 호환을 위해 `result` 전체를 직렬화한 문자열도 대조한다. 하나라도 맞으면 통과. 그래서 상태 JSON 은 `"is_compiling":\s*false`처럼 평범하게 쓰면 된다 |
 | `checklist[]` | manual | `## 수동 검증 체크리스트`로 기록 |
 
 비차단 폴백: gates.json 부재/파싱 실패 → 3개 모두 `🔧`; MCP `initialize` 실패 → 해당 게이트 `🔧 MCP 연결 실패`; 명령을 찾을 수 없음(PATH 에 없음, exit 126/127) → `🔧 명령을 찾을 수 없음`. 엄격 JSON 이어야 한다(주석 대신 `"_comment"` 필드).

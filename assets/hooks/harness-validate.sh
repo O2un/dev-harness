@@ -340,6 +340,22 @@ def mcp_text(res):
         if payload.get("message"): return str(payload["message"])
     return json.dumps(payload, ensure_ascii=False)
 
+def poll_texts(res):
+    # untilRegex 대상. 응답 안의 텍스트(JSON 이면 원문 그대로)를 먼저 보고,
+    # 이전 동작과의 호환을 위해 result 전체를 직렬화한 문자열도 함께 본다.
+    # result 전체 직렬화만 쓰면 text 안 JSON 의 따옴표가 \" 로 이스케이프돼
+    # '"key":\s*false' 같은 패턴이 절대 맞지 않는다.
+    r = (res or {}).get("result") or {}
+    texts = []
+    if r.get("structuredContent") is not None:
+        texts.append(json.dumps(r["structuredContent"], ensure_ascii=False))
+    for item in r.get("content") or []:
+        if isinstance(item, dict) and item.get("type") == "text" and item.get("text"): texts.append(item["text"])
+    for item in r.get("contents") or []:
+        if isinstance(item, dict) and item.get("text"): texts.append(item["text"])
+    texts.append(json.dumps(r, ensure_ascii=False))
+    return texts
+
 def mcp_error(res):
     if not res: return None
     if res.get("error"): return str(res["error"].get("message", res["error"]))
@@ -387,8 +403,7 @@ def run_mcp_gate(gate):
                 ok = False
                 while True:
                     res = mcp_tool(url, poll["tool"], gp(poll, "args", {}), timeout) if gp(poll, "tool") else mcp_resource(url, poll["resource"], timeout)
-                    raw = json.dumps((res or {}).get("result") or {}, ensure_ascii=False)
-                    if not until or re.search(until, raw): ok = True; break
+                    if not until or any(re.search(until, t) for t in poll_texts(res)): ok = True; break
                     if time.time() >= deadline: break
                     time.sleep(interval)
                 if not ok: raise RuntimeError("poll timeout (untilRegex: %s)" % until)
