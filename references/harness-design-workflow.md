@@ -167,6 +167,16 @@
 | 신규 구축 | Phase 1 부터 전체 진행 |
 | 기존 확장 | 기존 `.claude/agents`, `.claude/skills`, `CLAUDE.md`, `harness-stack.md`, `gates.json`, `artifacts/`를 읽고 필요한 Phase 만 다시 |
 | 운영·유지보수 | Phase 를 새로 돌기 전에 본문 끝 "성숙도 진단"과 `testing-qa-evolution.md`의 "drift 점검"으로 현재 하네스를 평가 |
+| 국소 유지보수 | 아래 "유지보수 빠른 경로" |
+
+### 유지보수 빠른 경로
+
+다음이 모두 참이면 Phase 0~8 과 청사진 승인 게이트를 반복하지 않는다.
+- 기존 하네스가 있고, 사용자가 재발 원인이나 고칠 규칙을 구체적으로 지정했다.
+- 변경이 기존 Agent·Skill·라우팅 규칙의 국소 개정이고 새 하네스 구조나 새 권한을 만들지 않는다.
+- 현재 대화와 `artifacts/improvement-log.md`, `.claude/harness-stack.md`로 스택·작업 성격·도구 연동이 확인된다.
+
+이 경우 `정본 확인 → 원인과 수정 파일 요약 → 직접 패치 → 문서 간 모순 검색 → 개선 기록`만 한다. 불확실한 항목이 결과를 바꿀 때만 묻는다. 0-C 필수 질문도 이 경로에서는 생략한다(이미 하네스에 답이 있다).
 
 ---
 
@@ -227,11 +237,13 @@
 | 작업 성격 | 조정 |
 | --- | --- |
 | 신규 설계 | architect → implementer → reviewer 풀 파이프라인 |
-| 기능 추가 | 기존 구조 읽기 우선, architect 는 영향 범위만 |
+| 기능 추가 | 결정이 끝났으면 직접 처리. 새 배치가 필요할 때만 architect 를 단일 호출해 영향 범위만 판단 |
 | 버그 수정 | debugger 중심, implementer 는 패치 적용 |
 | 리팩토링 | code-reviewer + architect 중심, 테스트로 회귀 방지 |
 
-**산출물**: 선택한 실행 모드와 패턴, 그 이유.
+라우팅 설계: 청사진의 "라우팅과 조사 범위" 절을 채운다. 단일 Agent 호출 대상(어떤 Agent 가 어떤 한 가지 일에 바로 불리는지), Scope Gate 기준값, PRD 위치, 공식 문서 출처, 엔진·패키지 소스 경로, 큰 참조 문서의 색인 여부를 정한다. 규칙 문구는 `orchestrator-artifacts-template.md`의 CLAUDE.md 템플릿을 쓴다.
+
+**산출물**: 선택한 실행 모드와 패턴, 그 이유, 라우팅과 조사 범위.
 
 ---
 
@@ -277,6 +289,8 @@
 3. 컨벤션 Skill 에는 **허용 라이브러리 표**(용도·허용 API 범위·금지 패턴)를 둔다. 0-C 질문 6 에서 정해졌거나 승인된 라이브러리만 넣고, "새 의존성 추가는 사람 승인"을 명시한다.
 4. 각 Skill 에 트리거 / 절차 / 출력 형식 / 품질 기준 / 예외 처리를 적는다.
 5. 일반 작업 Skill 에는 `-orchestrator` 접미사를 쓰지 않는다. Orchestrator 는 Phase 6 에서 따로 만든다.
+6. `scope-gate`, `doc-planning` Skill 과 `doc-writer` Agent 를 `scope-prd-templates.md`로 만든다. 기준값과 PRD 위치는 Phase 3 에서 정한 값을 쓴다. 문서 작업이 거의 없는 프로젝트면 청사진에서 사용자가 빼도록 선택지를 준다.
+7. Skill 의 "입력"에는 꼭 필요한 것만 적는다. "먼저 전부 읽는다"를 쓰지 않는다. 참조 문서가 수백 줄 이상이면 통째로 옮기지 말고, 매번 걸리는 규칙만 Skill 에 요약하고 나머지는 주제 → 절 색인(`.claude/reference/{문서}-index.md`)으로 가리킨다.
 
 **산출물**: Skill 목록과 각 Skill 개요.
 
@@ -289,13 +303,13 @@
 **진행**:
 
 1. `dev-orchestrator`(프로필 §9 가 바꾸면 그 이름) Skill 을 설계한다. 폴더명·`name`은 `-orchestrator`로 끝낸다.
-2. 가장 먼저 진입 조건을 넣는다. 질문·문서·설정·하네스 수정, 기존 구조 안의 1~2개 파일 국소 수정은 직접 처리하고 Orchestrator 가 `artifacts/`를 광범위하게 읽지 않도록 한다.
-3. 전체 오케스트레이션 대상일 때만 `artifacts/`를 보고 초기 실행 / 부분 재실행 / 새 실행을 가른다. 후속 키워드 자체가 아니라 실제 변경 범위를 기준으로 한다.
+2. 가장 먼저 진입 조건을 넣는다: 승인된 하위 PRD 빠른 경로 → 진입한다 / 진입하지 않는다 → 재사용 게이트. 질문·문서·설정·하네스 수정과 결정이 끝난 수정은 직접 처리로 돌리고, 그때 `artifacts/`를 읽지 않게 한다.
+3. 진입이 확정된 뒤에만 `artifacts/`를 보고 초기 실행 / 부분 재실행 / 새 실행을 가른다. 후속 키워드 자체가 아니라 남은 결정과 위험을 기준으로 한다.
 4. Phase 2 의 산출물 계약을 작업 순서에 박는다: 각 단계의 담당 Agent, 입력 파일, 출력 위치, 완료 기준.
 5. 검증 지점을 넣는다: 4단계 게이트, 검증 요청 마커 생성 주체(tool-operator 또는 Orchestrator), `🔧` 단계의 수동 체크리스트, 위험도가 클 때 code-reviewer 점진 검토.
 6. 사람 승인 지점을 명시한다: 새 모듈 배치 위치 미확정, 새 의존성 추가, 되돌리기 어려운 자산·스키마 변경, 대규모 리팩토링, 프로필 §10.
-7. 실패 처리를 넣는다: 게이트 실패 → debugger → 수정 → 실패한 단계부터 재검증, 입력 부족 → 질문 후 멈춤, 도구 연결 실패 → 수동 전환.
-8. Team 모드면 필요한 역할만 선택하고 `TeamCreate`/`TaskCreate`/`TaskUpdate`/`TaskGet`/`SendMessage`/`TeamDelete` 흐름을 포함한다.
+7. 실패 처리를 넣는다: 게이트 실패 → 에러가 지목한 파일부터 수정(원인 불명이면 debugger, 없으면 implementer) → 실패한 단계부터 재검증, 입력 부족 → 질문 후 멈춤, 도구 연결 실패 → 수동 전환.
+8. Team 모드면 필요한 역할만, 2명부터 선택하고 `TeamCreate`/`TaskCreate`/`TaskUpdate`/`TaskGet`/`SendMessage`/`TeamDelete` 흐름을 포함한다. 한 구현자로 충분하면 Team 을 만들지 않는다.
 
 **산출물**: Orchestrator 흐름 초안. 여기까지가 청사진의 마지막 조각이다. → 청사진 승인 게이트.
 
@@ -309,11 +323,12 @@
 
 1. 프로필(또는 초안) §3~§5 로 **`.claude/hooks/gates.json`을 작성**한다(규칙은 `tool-integration-guide.md` §8). 확인된 명령만 `command`/`mcp`, 나머지는 `manual`.
 2. 프로필이 초안이었으면 `.claude/harness-stack.md`로 저장한다(`source: derived`, 신뢰도 표기 유지).
-3. 4단계 검증 게이트 운영 규칙을 Orchestrator·Agent 에 반영한다: tool-operator(없으면 Orchestrator)가 준비 완료 시 `validate-requested`를 만들고, 다음 Stop 에서 `harness-validate.*`가 1~3단계를 수행한다. 각 단계가 막히면 보고→수정→해당 단계 재검증한다.
-4. `artifacts/improvement-log.md`를 만들어 개선 기록 양식을 둔다.
-5. `artifacts/README.md`(산출물 지도)를 만들어 결과 위치와 다음 실행이 읽을 것을 적는다.
+3. 프로필 §2 의 "엔진·패키지 소스 경로"로 **`.claude/hooks/scope-guard.json`을 작성**한다(`{"version":1,"sourcePaths":[...]}`, 프로젝트 루트 기준 상대 경로 또는 절대 경로). 경로가 확인되지 않으면 빈 배열로 두고 청사진에 `확인 필요`로 남긴다.
+4. 4단계 검증 게이트 운영 규칙을 Orchestrator·Agent 에 반영한다: tool-operator(없으면 Orchestrator)가 준비 완료 시 `validate-requested`를 만들고, 다음 Stop 에서 `harness-validate.*`가 1~3단계를 수행한다. 각 단계가 막히면 보고→수정→해당 단계 재검증한다.
+5. `artifacts/improvement-log.md`를 만들어 개선 기록 양식을 둔다.
+6. `artifacts/README.md`(산출물 지도)를 만들어 결과 위치와 다음 실행이 읽을 것을 적는다.
 
-**산출물**: `.claude/hooks/gates.json`, `.claude/harness-stack.md`(초안일 때), `artifacts/improvement-log.md`, `artifacts/README.md`.
+**산출물**: `.claude/hooks/gates.json`, `.claude/hooks/scope-guard.json`, `.claude/harness-stack.md`(초안일 때), `artifacts/improvement-log.md`, `artifacts/README.md`.
 
 ---
 
@@ -326,13 +341,13 @@
 **진행**:
 
 1. 스킬의 `assets/hooks`를 프로젝트로 복사한다.
-   - `assets/hooks/*` → `.claude/hooks/` (`harness-validate.*`, 뷰어 런처, viewer, 선택형 Agent 라우터, 정리 도구). 이미 작성한 `gates.json`은 템플릿으로 덮어쓰지 않는다.
+   - `assets/hooks/*` → `.claude/hooks/` (`harness-validate.*`, `scope-guard.*`, 뷰어 런처, viewer, 선택형 Agent 라우터, 정리 도구). 이미 작성한 `gates.json`·`scope-guard.json`은 템플릿으로 덮어쓰지 않는다.
    - macOS/Linux 면 `chmod +x .claude/hooks/*.sh .claude/hooks/*.command`
    - 선택형 라우팅을 쓰면 `assets/harness.config.json` → `.claude/harness.config.json`(Agent 이름을 프로필 매핑으로 수정). 기존 파일은 덮어쓰지 않는다.
    - 프로필에 `assets/stacks/<id>/`가 있으면 그 자산을 추가로 덮어쓴다.
 2. OS 에 맞는 settings 를 병합한다.
    - Windows: `assets/settings.windows.json` / macOS·Linux: `assets/settings.macos.json`의 hook → `.claude/settings.json`(공유) 또는 `.claude/settings.local.json`(개인)
-   - 기존 settings 가 있으면 덮어쓰지 말고 `hooks.Stop`과 선택형 `hooks.PreToolUse`만 병합. validate 항목의 `timeout`(900)을 유지. 상세는 `assets/settings.template.md`.
+   - 기존 settings 가 있으면 덮어쓰지 말고 `hooks.Stop`과 `hooks.PreToolUse`(`scope-guard`, 선택형 `agent-router`)만 병합. validate 항목의 `timeout`(900)을 유지. 상세는 `assets/settings.template.md`.
 3. 이후 Stop hook 이 자동 실행되어 다음을 순서대로 수행한다.
    - **(1) Gate 1~3 자동 검증**: `validate-requested`가 있을 때만 `harness-validate.*`가 `gates.json`을 실행하고 결과와 `validation-done`을 남긴다. 실패 시 Stop 을 막고, 재시도 Stop 은 요청 마커 없이 재검증한다.
    - **(2) 뷰어 오픈**: 런처는 `validation-done`을 소비한 경우에만 Node 서버와 브라우저를 연다.

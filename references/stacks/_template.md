@@ -27,6 +27,8 @@ assets: assets/stacks/<id>/       # 선택. 프로필 전용 gates.json·hook·A
 - 테스트 위치·네이밍: (예: `tests/`, `*.test.ts`, `Assets/Tests/`)
 - 설정 파일: (매니페스트, 빌드 설정, 환경 파일)
 - 0-A 에서 추가로 읽을 것: (예: 렌더 파이프라인 설정, 모듈 정의 파일)
+- 엔진·패키지 소스 경로: (예: `Library/PackageCache/`, `node_modules/`, `.venv/`, `~/.cargo/registry/src/`, 엔진 설치 폴더의 소스) — 생성 하네스가 승인 전 읽지 않는 곳. `scope-guard.json`의 `sourcePaths`가 된다
+- 큰 참조 문서와 색인: (수백 줄 이상 컨벤션·아키텍처 문서가 흔한 스택이면, 주제 → 절 색인을 두는 위치)
 
 ## 3. 빌드/컴파일 (Gate 1)
 - 수단: command | mcp | manual
@@ -91,3 +93,4 @@ assets: assets/stacks/<id>/       # 선택. 프로필 전용 gates.json·hook·A
 
 ## 12. 참조
 - (공식 문서 URL — 버전 고정 금지, "현재 설치 버전 기준")
+- 생성 하네스의 조사 범위 3단계(묻지 않고 쓰는 공식 문서)가 이 목록을 쓴다. Context7 라이브러리 id 가 있으면 함께 적는다.

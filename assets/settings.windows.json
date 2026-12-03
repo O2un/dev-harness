@@ -17,6 +17,15 @@
         ],
         "PreToolUse": [
             {
+                "matcher": "Read|Grep|Glob|WebSearch|WebFetch|Bash|PowerShell|Task|Agent|.*context7.*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/scope-guard.ps1"
+                    }
+                ]
+            },
+            {
                 "matcher": "Task|Agent",
                 "hooks": [
                     {

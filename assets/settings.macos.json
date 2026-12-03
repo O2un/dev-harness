@@ -17,6 +17,15 @@
         ],
         "PreToolUse": [
             {
+                "matcher": "Read|Grep|Glob|WebSearch|WebFetch|Bash|PowerShell|Task|Agent|.*context7.*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/scope-guard.sh\""
+                    }
+                ]
+            },
+            {
                 "matcher": "Task|Agent",
                 "hooks": [
                     {

@@ -1,6 +1,6 @@
 # assets — Phase 8 자산 (복사해서 사용)
 
-이 폴더의 파일들은 **이미 완성된 자산**이다. 스킬은 스크립트와 뷰어를 새로 만들지 않고, Phase 8에서 프로젝트의 `.claude/`로 복사·연결만 한다. 스킬이 **프로젝트에 맞게 직접 작성하는 것은 `gates.json` 하나**이며, 스택 프로필(또는 초안)의 빌드·런타임·테스트 명령을 채워 넣는다.
+이 폴더의 파일들은 **이미 완성된 자산**이다. 스킬은 스크립트와 뷰어를 새로 만들지 않고, Phase 8에서 프로젝트의 `.claude/`로 복사·연결만 한다. 스킬이 **프로젝트에 맞게 직접 작성하는 것은 `gates.json`과 `scope-guard.json` 두 개**다. 앞은 스택 프로필(또는 초안)의 빌드·런타임·테스트 명령을, 뒤는 엔진·패키지 소스 경로를 채운다.
 
 뷰어 서버는 Node.js(Express) 기반이다. Node.js 가 설치돼 있어야 자동 오픈이 동작한다.
 
@@ -15,6 +15,8 @@ assets/
     open-viewer.ps1 / .cmd Windows 뷰어 런처 / 로그 래퍼
     open-viewer.sh / .command  macOS/Linux 뷰어 런처 / Finder 더블클릭 런처
     agent-router.ps1 / .sh 선택형 Agent 백엔드 라우터 (PreToolUse)
+    scope-guard.ps1 / .sh  조사 범위 경계 (PreToolUse): 문서 모드 조사 채널, 승인 전 엔진·패키지 소스 접근 차단
+    scope-guard.json       엔진·패키지 소스 경로 템플릿 (비어 있음). 스킬이 프로젝트에 맞게 다시 작성
     clear-artifacts.ps1 / .sh  artifacts 수동 정리 도구 (hook 에 등록하지 않음)
     viewer/
       server.js            로컬 Express 서버 (artifacts 서빙 + 피드백 저장 + SSE)
@@ -52,7 +54,7 @@ cp <스킬경로>/assets/settings.macos.json .claude/settings.json
 cp <스킬경로>/assets/harness.config.json .claude/harness.config.json
 ```
 
-복사 뒤 스킬이 `.claude/hooks/gates.json`을 **프로젝트에 맞게 다시 작성**한다(프로필 §3~5 또는 초안의 명령). 자동화 수단이 확인되지 않은 게이트는 `manual`로 남긴다. 프로필이 Agent 이름을 바꿨으면 `.claude/harness.config.json`의 키도 실제 Agent 파일명으로 맞춘다.
+복사 뒤 스킬이 `.claude/hooks/gates.json`을 **프로젝트에 맞게 다시 작성**한다(프로필 §3~5 또는 초안의 명령). `.claude/hooks/scope-guard.json`의 `sourcePaths`도 프로필 §2 의 엔진·패키지 소스 경로로 채운다. 자동화 수단이 확인되지 않은 게이트는 `manual`로 남긴다. 프로필이 Agent 이름을 바꿨으면 `.claude/harness.config.json`의 키도 실제 Agent 파일명으로 맞춘다.
 
 > 공유 하네스 hook 은 추적되는 `.claude/settings.json`에 병합한다. 개인 환경에만 적용할 때는 `.claude/settings.local.json`. 기존 settings 는 덮어쓰지 말고 `hooks.Stop`과 선택형 `hooks.PreToolUse`만 병합하며, 기존 `harness.config.json`도 덮어쓰지 않는다. 상세는 `settings.template.md`.
 
@@ -76,6 +78,6 @@ cp <스킬경로>/assets/harness.config.json .claude/harness.config.json
 ## 전제
 
 - **Node.js** (뷰어). 미설치 시 자동 오픈이 동작하지 않는다.
-- Windows: PowerShell 5.1+. macOS/Linux: `python3`(검증 hook), `jq`(선택형 라우터만).
+- Windows: PowerShell 5.1+. macOS/Linux: `python3`(검증 hook, scope-guard), `jq`(선택형 라우터만).
 - 게이트 명령 자체의 도구(dotnet, npm, cargo, 엔진 CLI, MCP 서버 등)는 프로젝트 환경에 있어야 한다. 없으면 해당 게이트는 `🔧`로 기록된다.
 - 서버는 `127.0.0.1`에서만 동작하며 artifacts 디렉터리만 읽고, `04-user-feedback.md`만 쓴다.
