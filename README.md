@@ -130,6 +130,20 @@ git clone <repo-url> .claude/skills/dev-harness
 - 프로젝트의 `.claude/harness-stack.md`가 안정되면 `references/stacks/<id>.md`로 승격할 수 있습니다.
 - 이 저장소에서는 `stack-profile-builder` 스킬로 프로필 작성·승격·검증을 할 수 있습니다("unity 프로필 만들어줘", "이 harness-stack.md 승격해줘").
 
+## 프로젝트 정본 문서
+
+`stack-profile-builder` 스킬은 프로젝트의 `architecture.md`(구조), `convention.md`(컨벤션), `design.md`(디자인 시스템)와 UI 기술별 표현 판(`design-<기술>.md`)도 씁니다. 하네스의 architect·implementer·reviewer 가 판정 근거로 읽는 문서입니다.
+
+```
+우리 프로젝트 컨벤션 문서랑 아키텍처 문서 만들어줘.
+이 노션 규칙(docs/rules-export.md)으로 convention.md 정리해줘.
+```
+
+1. 먼저 참조할 파일이 있는지 묻습니다(기존 규칙 문서, 위키·노션 내보내기, 스타일 가이드, 디자인 토큰 파일).
+2. 참조가 있으면 그 파일만 근거로 템플릿 구조에 재배치합니다. 원문의 예외 조항을 살리고, 빈 곳과 충돌은 `❓ 확인 필요`로 남깁니다.
+3. 없으면 설정 파일·대표 코드 몇 개·공식 가이드로 추천 초안을 쓰고, 항목마다 출처(기존 코드 / 설정 / 공식 가이드 / 추천)를 표시합니다.
+4. 300줄이 넘는 문서는 `.claude/reference/<문서>-index.md` 색인을 만들고 `check_doc_index.py`로 절 경로를 검사합니다.
+
 ## 저장소 구성
 
 ```
@@ -159,7 +173,7 @@ dev-harness/
     HOOK-README.md                  hook 동작·스키마·환경변수·로그
     artifacts-example/              예제 산출물
     README.md                       자산 복사·연결 안내
-  .claude/skills/stack-profile-builder/   스택 프로필 작성·검증 스킬 (이 저장소용)
+  .claude/skills/stack-profile-builder/   스택 프로필, 프로젝트 정본 문서 작성·검증 스킬 (이 저장소용)
 ```
 
 ## 문제 해결
