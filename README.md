@@ -11,7 +11,9 @@
 - **스택 무관**: Phase 0 에서 프로젝트 유형 → 언어·프레임워크·버전 → 작업 성격 → 도구 연동(MCP/CLI/없음) → 테스트 프레임워크 → 3rd-party 라이브러리 → 참조 문서를 묻고, 그 답으로 코드 위치·빌드/테스트 명령·Agent 이름·권장 라이브러리를 결정합니다.
 - **스택 프로필 플러그인**: `references/stacks/<id>.md`에 프로필이 있으면 사용하고, 없으면 프로젝트 파일·사용자 답·웹 조사로 **초안**을 만들어 신뢰도와 함께 보여주고 프로젝트에 `.claude/harness-stack.md`로 저장합니다. 현재 버전은 코어만 포함하며 Unity·Unreal 프로필은 다음 단계입니다.
 - **청사진 승인 게이트**: 파일을 만들기 전에 항상 설계안을 보여주고 명시적 승인을 받습니다.
-- **3단계 라우팅**: 생성된 하네스는 모든 요청을 Agent Team 으로 보내지 않습니다. 질문·국소 수정은 직접 처리, 작은 변경은 경량 개발, 새 모듈·여러 레이어 변경·되돌리기 어려운 자산 작업만 전체 Orchestrator.
+- **덜 생각하는 라우팅**: 생성된 하네스는 모든 요청을 Agent Team 으로 보내지 않습니다. 기준은 파일 수가 아니라 남은 설계 결정·독립 책임·수명·회귀 위험입니다. 결정이 끝난 수정은 현재 대화에서 직접, 리뷰·배치 판단·에디터 조작은 해당 Agent 하나만 바로 호출, 새 시스템·여러 책임에 걸친 변경만 전체 Orchestrator.
+- **Scope Gate 와 PRD**: 큰 요청은 `scope-gate`가 한 번에 진행 / 압축 / 분리로 판정하고, 문서 산출물은 `doc-planning`이 직접 참조된 파일만으로 PRD 를 씁니다. 승인된 하위 PRD 하나는 설계·Team 을 반복하지 않습니다.
+- **조사 범위**: 요청·에러 → 대상 파일 → 공식 문서(Context7·웹) 순으로만 넓히고, 엔진·패키지 소스는 읽기 전에 묻습니다. `scope-guard` hook 이 승인 전 접근을 막습니다. 프로젝트 코드 읽기는 제한하지 않습니다.
 - **4단계 검증 + 설정형 게이트**: ① 빌드/컴파일 ② 런타임 시작·로그 ③ 자동 테스트 ④ 사용자 확인. 1~3단계는 `.claude/hooks/gates.json`에 `command`(CLI) / `mcp`(MCP 서버) / `manual` 로 정의하고 Stop hook 이 실행합니다. 자동화 수단이 없는 단계는 거짓 통과 대신 "🔧 수동 검증 필요"로 남깁니다.
 - **결과 뷰어**: 검증이 끝나면 로컬 Express 뷰어가 열려 게이트 상태·산출물·개선 기록을 보여주고, 4단계 사용자 피드백을 `artifacts/04-user-feedback.md`로 저장합니다.
 
@@ -69,14 +71,17 @@ git clone <repo-url> .claude/skills/dev-harness
 
 ```
 <project>/
-  CLAUDE.md                          하네스 안내 + 3단계 라우팅 + 프로젝트 규칙(스택)
+  CLAUDE.md                          하네스 안내 + 라우팅(Scope Gate·문서/코드·3단계) + 조사 범위 + 프로젝트 규칙(스택)
   .claude/
     harness-stack.md                 스택 프로필(초안일 때). 다음 실행이 읽음
-    agents/{architect,implementer,debugger,code-reviewer,tool-operator}.md   (필요한 것만, 프로필 이름 적용)
+    agents/{architect,implementer,debugger,code-reviewer,tool-operator,doc-writer}.md   (필요한 것만, 프로필 이름 적용)
     skills/{lang}-convention-guide/SKILL.md     컨벤션 + 허용 라이브러리 범위
+    skills/scope-gate/SKILL.md                  작업 경계 판정 (읽기 전용)
+    skills/doc-planning/SKILL.md                PRD·설계 문서 (직접 참조만, 조사는 허락 후)
     skills/dev-orchestrator/SKILL.md            설계→구현→검증→리뷰 Orchestrator
     hooks/                           assets 에서 복사된 검증 hook·뷰어·런처
     hooks/gates.json                 ★ 프로젝트에 맞게 작성된 Gate 1~3 설정
+    hooks/scope-guard.json           ★ 승인 전 읽지 않는 엔진·패키지 소스 경로
     harness.config.json              선택형 Agent 백엔드 라우팅
     settings.json                    Stop/PreToolUse hook 등록
   artifacts/                         00-input, 01-design, 02-validation, 03-review, 04-user-feedback, improvement-log, chain-log, README
@@ -122,6 +127,7 @@ dev-harness/
     agent-team-design.md            Agent/Skill/Orchestrator 사양, 역할 매핑, 팀 계약
     tool-integration-guide.md       MCP/CLI/없음 연동 패턴, tool-operator, gates.json 가이드
     orchestrator-artifacts-template.md  청사진·Skill·Orchestrator·CLAUDE.md 템플릿
+    scope-prd-templates.md          scope-gate·doc-planning Skill, doc-writer Agent, PRD 템플릿
     testing-qa-evolution.md         4단계 검증, type 분기, drift, 개선 기록
     stacks/README.md, _template.md  스택 프로필 선택·초안·형식
   assets/                           Phase 8 에서 복사해 쓰는 자산 (직접 만들지 않음)
@@ -130,6 +136,7 @@ dev-harness/
       gates.json                    게이트 설정 템플릿 (모두 manual)
       open-viewer.*                 뷰어 런처 (Windows / macOS·Linux)
       agent-router.*                선택형 Agent 백엔드 라우터
+      scope-guard.* / .json         조사 범위 경계 PreToolUse hook (문서 모드 채널, 엔진·패키지 소스)
       clear-artifacts.*             artifacts 수동 정리
       viewer/                       Express 서버 + 결과 확인 화면
     gates-examples/                 dotnet / cargo / node / MCP 에디터 예시

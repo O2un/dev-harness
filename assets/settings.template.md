@@ -8,6 +8,7 @@
 | --- | --- | --- | --- |
 | `Stop` | 1 | `harness-validate.ps1` / `.sh` | `validate-requested` 마커가 있을 때만 `gates.json`의 Gate 1~3 실행, `02-validation.md` 기록, 실패 시 Stop 차단 |
 | `Stop` | 2 | `open-viewer.ps1` / `.sh` | `validation-done` 마커를 소비한 경우에만 Node 뷰어 서버와 브라우저 오픈 |
+| `PreToolUse` (`Read\|Grep\|Glob\|WebSearch\|WebFetch\|Bash\|PowerShell\|Task\|Agent\|.*context7.*`) | - | `scope-guard.ps1` / `.sh` | 문서 모드(`.claude/.doc-scope.json`)의 미승인 조사 채널과, 승인 전 엔진·패키지 소스(`scope-guard.json`의 `sourcePaths`) 접근을 거부 |
 | `PreToolUse` (`Task\|Agent`) | - | `agent-router.ps1` / `.sh` | 선택형. `harness.config.json`에서 `external`로 지정된 Agent 호출을 거부 |
 
 `Stop`에는 반드시 **harness-validate → open-viewer** 순서로 등록한다. `clear-artifacts.*`는 수동 정리 도구이므로 hook에 등록하지 않는다.
@@ -18,7 +19,7 @@ Claude Code hook 의 기본 제한 시간은 60초다. 빌드·테스트는 그�
 
 ## 병합 규칙
 
-- 기존 `settings.json`이 있으면 덮어쓰지 않고 `hooks.Stop` 배열과 (선택형) `hooks.PreToolUse` 항목만 추가한다.
+- 기존 `settings.json`이 있으면 덮어쓰지 않고 `hooks.Stop` 배열과 `hooks.PreToolUse`의 `scope-guard` 항목, (선택형) `agent-router` 항목만 추가한다.
 - 기존 `.claude/harness.config.json`도 덮어쓰지 않는다. 없을 때만 `assets/harness.config.json`을 복사한다.
 - Windows/macOS 사용자가 섞인 팀이면 실제 `settings.json` 하나를 강제하지 말고 샘플(`settings.*.json`)만 커밋하고 각자 `settings.local.json`에 병합하는 방식을 권장한다.
 - macOS/Linux 는 복사 후 `chmod +x .claude/hooks/*.sh .claude/hooks/*.command`.

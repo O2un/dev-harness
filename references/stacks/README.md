@@ -22,6 +22,7 @@ assets/stacks/<id>/   선택. 프로필 전용 gates.json, 추가 hook, Agent �
 | 프로필 섹션 | 쓰는 Phase | 어디에 반영되나 |
 | --- | --- | --- |
 | §1 개요, §2 구조 단서 | 0-A / 0-B | 자동 읽기 대상 추가, 감지 요약 |
+| §2 엔진·패키지 소스 경로 | 7 | `.claude/hooks/scope-guard.json`의 `sourcePaths` |
 | §3 빌드, §4 런타임, §5 테스트 | 7 | `.claude/hooks/gates.json` (gate 1·2·3) |
 | §6 도구 연동 | 4, 6 | tool-operator 포함 여부·규칙, Orchestrator 수동 체크리스트 |
 | §7 권장 라이브러리 | 0-C 질문 6, 5 | 추천표(사용자가 "추천 요청"일 때만), 컨벤션 Skill 의 허용 라이브러리 범위 |
@@ -29,7 +30,7 @@ assets/stacks/<id>/   선택. 프로필 전용 gates.json, 추가 hook, Agent �
 | §9 Agent 이름 매핑 | 4, 6, 8 | Agent 파일명, Orchestrator 이름·Task 담당자, `harness.config.json` 키 |
 | §10 승인 지점·위험 작업 | 6 | Orchestrator 의 사람 승인 지점 |
 | §11 gates.json 기본값 | 7 | 복사 후 프로젝트 값으로 수정 |
-| §12 참조 | 청사진 | 출처 링크 |
+| §12 참조 | 청사진, 생성 `CLAUDE.md`의 조사 범위 | 출처 링크, 묻지 않고 쓰는 공식 문서 |
 
 ## 3. 프로필이 없을 때: 스택 프로필 초안 도출
 

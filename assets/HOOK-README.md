@@ -13,6 +13,8 @@
       ├─ gates.json                         ← 게이트 설정 (스킬이 프로젝트에 맞게 작성)
       ├─ open-viewer.ps1 / .cmd / .sh / .command   ← 뷰어 런처 (Stop, 2번째)
       ├─ agent-router.ps1 / .sh             ← 선택형 (PreToolUse Task|Agent)
+      ├─ scope-guard.ps1 / .sh              ← 조사 범위 경계 (PreToolUse)
+      ├─ scope-guard.json                   ← 엔진·패키지 소스 경로 (스킬이 프로젝트에 맞게 작성)
       ├─ clear-artifacts.ps1 / .sh          ← 수동 정리 (hook 등록 안 함)
       ├─ .viewer-state/                     ← 상태 파일 (validation-done, 카운터, 포트, 로그)
       └─ viewer/ (package.json, server.js, viewer.html)
@@ -99,6 +101,37 @@ stdout 에는 차단 JSON 외에 아무것도 쓰지 않는다(Claude Code 가 s
 - MCP 응답은 SSE 첫 `data:` 줄만 사용한다. 긴 작업은 `poll` step 으로 완료를 기다린다.
 - 뷰어는 표 2~5행만 읽으므로 자동 게이트는 항상 3개다. 더 세분하고 싶으면 하나의 `mcp` 게이트 안에서 여러 step 으로 나눈다.
 
+## 조사 범위 hook (scope-guard)
+
+`scope-guard.ps1`(Windows) / `scope-guard.sh`(macOS/Linux, `python3` 필요)은 PreToolUse hook 이다. 산문 규칙만으로는 지켜지지 않던 두 경계를 막는다. 입력·설정을 못 읽거나 `python3`이 없으면 통과한다(이 hook 때문에 작업이 멈추지 않게).
+
+| 경계 | 켜지는 조건 | 막는 것 | 해제 |
+| --- | --- | --- | --- |
+| 문서 모드 | `.claude/.doc-scope.json` 존재 (doc-planning Skill 이 만듦) | `allow`에 없는 채널. `structure`=Grep·Glob·탐색 Agent·검색형 셸, `web`=WebSearch·WebFetch, `context7`=Context7 툴. `doc-writer` Agent 와 Read 는 허용 | 사용자 승인 후 `allow`에 값 추가, 작업 끝나면 마커 삭제 |
+| 엔진·패키지 소스 | `.claude/hooks/scope-guard.json`의 `sourcePaths`가 비어 있지 않음 | 그 경로 아래의 Read·Grep·Glob, 그 경로를 읽거나 검색하는 셸 명령(cat·head·rg·find 등). 프로젝트 코드는 대상 아님 | 사용자 승인 후 `.claude/.source-allow.json` 생성 |
+
+두 마커 모두 `{"session_id": "...", "created": "<UTC ISO8601>"}`를 가진다. 다른 세션의 마커는 무시하고, 6시간 지난 마커는 지운다. 세션 id 를 모르면 빈 문자열로 두며 그때는 만료 시간으로만 꺼진다.
+
+`scope-guard.json`:
+
+```json
+{ "version": 1, "sourcePaths": ["node_modules", ".venv", "~/engines/UE_5.5/Engine/Source"] }
+```
+
+경로는 프로젝트 루트 기준 상대 경로 또는 절대 경로이고 `~`를 쓸 수 있다. 접두어로 비교하며(`node_modules_extra`는 `node_modules`에 걸리지 않음), Glob 패턴의 `{a,b}`는 펼쳐서 각각 검사하고, Windows·macOS 에서는 대소문자를 구분하지 않는다. 셸 명령은 읽기·검색 명령일 때만 경로 문자열 포함 여부로 본다(`npm install`, `rm -rf node_modules`는 막지 않는다).
+
+수동 테스트:
+
+```bash
+echo '{"session_id":"s","tool_name":"Read","tool_input":{"file_path":"node_modules/x/index.js"}}' | sh ./.claude/hooks/scope-guard.sh
+```
+
+```powershell
+'{"session_id":"s","tool_name":"Read","tool_input":{"file_path":"node_modules/x/index.js"}}' | powershell -NoProfile -ExecutionPolicy Bypass -File .\.claude\hooks\scope-guard.ps1
+```
+
+막히면 `permissionDecision: deny` JSON 이 나오고, 통과하면 아무것도 출력하지 않는다.
+
 ## 환경변수
 
 ```txt
@@ -157,4 +190,4 @@ Get-Content artifacts\02-validation.md -Encoding UTF8
 
 ## 중요(Windows): .ps1 는 UTF-8 BOM
 
-`harness-validate.ps1`, `open-viewer.ps1`, `agent-router.ps1`, `clear-artifacts.ps1`은 한글과 이모지를 포함하므로 **UTF-8 BOM** 으로 저장돼야 한다. BOM 없이 저장하면 Windows PowerShell 5.1 이 멀티바이트 문자를 오해석해 파싱 에러가 난다. 도구로 파일을 전체 재작성했다면 BOM 유지 여부를 확인한다(`head -c3 file | xxd` → `efbbbf`).
+`harness-validate.ps1`, `open-viewer.ps1`, `agent-router.ps1`, `clear-artifacts.ps1`, `scope-guard.ps1`은 한글과 이모지를 포함하므로 **UTF-8 BOM** 으로 저장돼야 한다. BOM 없이 저장하면 Windows PowerShell 5.1 이 멀티바이트 문자를 오해석해 파싱 에러가 난다. 도구로 파일을 전체 재작성했다면 BOM 유지 여부를 확인한다(`head -c3 file | xxd` → `efbbbf`).
